@@ -1,6 +1,8 @@
 # Dragon Forge
 
-**Live Demo:** [https://dragonforge.pages.dev](https://dragonforge.pages.dev)
+**Live Demo:** [https://dragonforge.2721391079.workers.dev
+](https://dragonforge.2721391079.workers.dev
+)
 
 [English](#english) | [中文](#中文)
 
