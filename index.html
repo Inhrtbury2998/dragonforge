@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dragon Forge · 龙雕像工坊</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark">DF</span>
+          <div>
+            <div class="brand-name">DRAGON FORGE</div>
+            <div class="brand-sub" data-i18n="brand.sub">龙雕像工坊 · skin → litematic</div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button id="langToggle" class="lang-toggle" type="button">EN</button>
+          <div class="engine-pill" id="enginePill">
+            <span class="dot"></span><span id="engineText">引擎未启动</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="layout">
+        <aside class="panel">
+          <section class="block">
+            <div class="section-head">
+              <span class="step">01</span>
+              <h2 data-i18n="skin.title">皮肤纹理</h2>
+              <span class="section-note">PNG · RGBA</span>
+            </div>
+            <div id="skinDrop" class="dropzone">
+              <input id="skinInput" type="file" accept="image/png,image/*" hidden />
+              <div class="skin-preview" id="skinPreview"></div>
+              <div class="drop-copy">
+                <strong id="skinName">拖入皮肤或点击选择</strong>
+                <span id="skinMeta">推荐 512×512，1 像素 = 1 方块</span>
+              </div>
+            </div>
+            <div class="chips" id="skinPresets"></div>
+          </section>
+
+          <section class="block">
+            <div class="section-head">
+              <span class="step">02</span>
+              <h2 data-i18n="body.title">身体类型</h2>
+            </div>
+            <div class="segmented five" id="bodySelect">
+              <button data-value="center" class="active">center<small data-i18n="body.center">中央</small></button>
+              <button data-value="east">east<small data-i18n="body.east">东</small></button>
+              <button data-value="west">west<small data-i18n="body.west">西</small></button>
+              <button data-value="north">north<small data-i18n="body.north">北</small></button>
+              <button data-value="south">south<small data-i18n="body.south">南</small></button>
+            </div>
+            <p class="micro" id="bodyHint" data-i18n="body.hint.center">保留完整双翼与四肢，最完整的展示体型。</p>
+          </section>
+
+          <section class="block">
+            <div class="section-head">
+              <span class="step">03</span>
+              <h2 data-i18n="pose.title">姿态</h2>
+            </div>
+            <div class="field">
+              <label for="poseSelect" data-i18n="pose.label">姿态来源</label>
+              <select id="poseSelect">
+                <option value="spread" data-i18n="pose.spread">展翅展示 · spread</option>
+                <option value="rest" data-i18n="pose.rest">绑定姿态 · rest</option>
+                <option value="statue" data-i18n="pose.statue">雕像姿态 · statue_pose</option>
+                <option value="anim" data-i18n="pose.anim">动画帧 · animation</option>
+              </select>
+            </div>
+            <div class="field" id="statueField" hidden>
+              <label for="statueSelect" data-i18n="pose.statueLabel">雕像编号</label>
+              <select id="statueSelect"></select>
+            </div>
+            <div class="field" id="animField" hidden>
+              <label for="animSelect" data-i18n="pose.animLabel">动画</label>
+              <select id="animSelect"></select>
+              <div class="range-row">
+                <input id="animTime" type="range" min="0" max="1" step="0.01" value="0" />
+                <output id="animTimeOut">0.00s</output>
+              </div>
+              <div class="micro" id="animMeta" data-i18n="pose.animMeta">选择动画后拖动时间轴</div>
+            </div>
+            <p class="micro" id="poseHint" data-i18n="pose.hint.spread">展开双翼，适合建筑展示。</p>
+          </section>
+
+          <section class="block">
+            <div class="section-head">
+              <span class="step">04</span>
+              <h2 data-i18n="palette.title">方块清单</h2>
+              <span class="section-note" id="paletteSelected">已选 —</span>
+            </div>
+            <div class="palette-toolbar">
+              <input id="paletteSearch" type="search" data-i18n-placeholder="palette.search" placeholder="搜索方块 ID / 名称…" />
+              <button id="paletteAll" class="mini-btn" type="button" data-i18n="palette.all">全选</button>
+              <button id="paletteNone" class="mini-btn" type="button" data-i18n="palette.none">全不选</button>
+            </div>
+            <div class="palette-list" id="paletteList"></div>
+            <p class="micro" id="paletteUsed" data-i18n="palette.usedEmpty">生成后在此显示每种方块的数量。</p>
+
+            <div class="field mod-field">
+              <label><span data-i18n="mod.label">第三方模组</span> <span class="opt" data-i18n="mod.optional">可选 · .jar</span></label>
+              <label class="file-btn">
+                <input id="modInput" type="file" accept=".jar,application/java-archive" hidden />
+                <span id="modName" data-i18n="mod.upload">上传模组 jar，解析完整方块 / 半砖 / 台阶</span>
+              </label>
+              <button id="clearMod" class="link-btn" type="button" data-i18n="mod.remove" hidden>移除模组方块</button>
+              <p class="micro" id="modStatus" data-i18n="mod.hint">
+                模组方块会自动加入方块清单，并同步到 3D 预览。
+              </p>
+            </div>
+          </section>
+
+          <details class="block advanced">
+            <summary>
+              <span class="step">05</span>
+              <span data-i18n="advanced.title">高级选项</span>
+              <span class="chev">⌄</span>
+            </summary>
+            <div class="advanced-body">
+              <div class="field">
+                <label><span data-i18n="advanced.model">自定义模型</span> <span class="opt" data-i18n="advanced.modelOptional">可选 · .geo.json</span></label>
+                <label class="file-btn">
+                  <input id="modelInput" type="file" accept=".json,application/json" hidden />
+                  <span id="modelName" data-i18n="advanced.modelName">使用内置龙模型</span>
+                </label>
+                <button id="clearModel" class="link-btn" data-i18n="advanced.modelReset" hidden>恢复内置模型</button>
+              </div>
+              <div class="field">
+                <label><span data-i18n="advanced.anim">自定义动画</span> <span class="opt" data-i18n="advanced.animOptional">可选 · .json</span></label>
+                <label class="file-btn">
+                  <input id="animInput" type="file" accept=".json,application/json" hidden />
+                  <span id="animFileName" data-i18n="advanced.animName">使用内置 Dragon Survival 动画</span>
+                </label>
+                <button id="clearAnim" class="link-btn" data-i18n="advanced.animReset" hidden>恢复内置动画</button>
+              </div>
+              <div class="field">
+                <label for="dataVersion" data-i18n="advanced.version">目标版本</label>
+                <select id="dataVersion">
+                  <option value="3955" selected>Minecraft 1.21.1</option>
+                  <option value="3839">Minecraft 1.21</option>
+                  <option value="3465">Minecraft 1.20.1</option>
+                </select>
+              </div>
+              <div class="field">
+                <label data-i18n="advanced.precision">方块精度</label>
+                <div class="static-value" data-i18n="advanced.precisionValue">1 纹理像素 = 1 方块 · shell 2</div>
+              </div>
+              <div class="field">
+                <label data-i18n="advanced.shape">方块形状</label>
+                <label class="check-field">
+                  <input id="noStairs" type="checkbox" />
+                  <span data-i18n="advanced.noStairs">禁用楼梯</span>
+                </label>
+                <label class="check-field">
+                  <input id="noSlabs" type="checkbox" />
+                  <span data-i18n="advanced.noSlabs">禁用半砖</span>
+                </label>
+                <p class="micro" data-i18n="advanced.shapeHint">关闭后，对应形状会回退为完整方块。</p>
+                <label class="check-field">
+                  <input id="modNoLimit" type="checkbox" />
+                  <span data-i18n="advanced.modNoLimit">禁用第三方模组方块数量限制（600）</span>
+                </label>
+                <p class="micro" data-i18n="advanced.modNoLimitHint">对之后上传的模组生效；大型模组可能占用较多内存。</p>
+              </div>
+            </div>
+          </details>
+
+          <button id="generateBtn" class="generate">
+            <span class="generate-label" data-i18n="generate.label">生成雕像</span>
+            <span class="generate-meta" data-i18n="generate.meta">本地计算 · 不上传任何文件</span>
+          </button>
+          <p class="fineprint" data-i18n="generate.fineprint">
+            首次生成需加载 Python 运行时与 numpy / Pillow（约 15 MB，来自 CDN）。
+            之后复用已加载的引擎。
+          </p>
+        </aside>
+
+        <section class="stage">
+          <div class="stage-head">
+            <div class="stats" id="stats">
+              <div class="stat"><span data-i18n="stats.size">尺寸</span><strong>—</strong></div>
+              <div class="stat"><span data-i18n="stats.blocks">方块</span><strong>—</strong></div>
+              <div class="stat"><span data-i18n="stats.types">材质</span><strong>—</strong></div>
+              <div class="stat"><span data-i18n="stats.pose">姿态</span><strong>—</strong></div>
+            </div>
+            <div class="stage-actions">
+              <button id="downloadLitematic" class="ghost" disabled>.litematic</button>
+              <button id="downloadNbt" class="ghost" disabled>.nbt</button>
+              <button id="screenshotBtn" class="ghost" disabled data-i18n="screenshot.label">截图</button>
+            </div>
+          </div>
+
+          <div class="viewport" id="viewport">
+            <canvas id="viewer"></canvas>
+            <div class="empty-state" id="emptyState">
+              <div class="empty-glyph">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <path d="M60 10l10 22 24-8-10 24 22 12-24 10 8 24-24-10-12 22-10-24-24 8 10-24-22-12 24-10-8-24 24 10z" />
+                </svg>
+              </div>
+              <h2 data-i18n="empty.title">上传皮肤，锻造你的龙</h2>
+              <p data-i18n="empty.desc">生成结果会在这里以 3D 方块模型展示，并可下载 Litematica。</p>
+            </div>
+            <div class="viewer-loading" id="viewerLoading" hidden>
+              <div class="spinner"></div>
+              <span id="viewerLoadingText" data-i18n="viewer.init">正在初始化 3D 渲染器…</span>
+            </div>
+            <div class="progress" id="progress" hidden>
+              <div class="progress-head">
+                <span id="progressTitle" data-i18n="progress.title">正在生成…</span>
+                <button id="cancelBtn" class="link-btn" data-i18n="progress.cancel">取消</button>
+              </div>
+              <div class="progress-bar"><div id="progressBar"></div></div>
+              <pre id="progressLog"></pre>
+            </div>
+            <div class="viewer-badge" id="viewerBadge" data-i18n="viewer.badge" hidden>拖拽旋转 · 滚轮缩放</div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>Dragon Survival model &amp; animations © DragonSurvivalTeam</span>
+        <span class="sep">·</span>
+        <span>3D preview powered by <a href="https://github.com/schem-at/schematic-renderer" target="_blank" rel="noreferrer">schematic-renderer</a></span>
+        <span class="sep">·</span>
+        <span data-i18n="footer.note">生成逻辑基于本地修复版 dragon_statue_generator</span>
+      </footer>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
